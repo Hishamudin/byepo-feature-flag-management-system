@@ -1,0 +1,249 @@
+{
+  "info": {
+    "name": "Multi-Tenant Feature Flag Management System",
+    "description": "Postman collection for the backend API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "superAdminToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "featureId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Super Admin Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  pm.collectionVariables.set('superAdminToken', pm.response.json().token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"superadmin@system.com\",\n  \"password\": \"admin123\"\n}"
+        },
+        "url": "{{baseUrl}}/superadmin/login"
+      }
+    },
+    {
+      "name": "Create Organization",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{superAdminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Org\"\n}"
+        },
+        "url": "{{baseUrl}}/organizations"
+      }
+    },
+    {
+      "name": "Get Organizations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{superAdminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/organizations"
+      }
+    },
+    {
+      "name": "Admin Signup",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('adminToken', pm.response.json().token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Admin\",\n  \"email\": \"admin@postman.example.com\",\n  \"password\": \"admin123\",\n  \"organizationName\": \"Postman Org\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/signup"
+      }
+    },
+    {
+      "name": "Admin Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  pm.collectionVariables.set('adminToken', pm.response.json().token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@postman.example.com\",\n  \"password\": \"admin123\"\n}"
+        },
+        "url": "{{baseUrl}}/admin/login"
+      }
+    },
+    {
+      "name": "Get Features",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/features"
+      }
+    },
+    {
+      "name": "Create Feature",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('featureId', pm.response.json()._id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"featureKey\": \"postman_dark_mode\",\n  \"enabled\": true\n}"
+        },
+        "url": "{{baseUrl}}/features"
+      }
+    },
+    {
+      "name": "Update Feature",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"featureKey\": \"postman_dark_mode\",\n  \"enabled\": false\n}"
+        },
+        "url": "{{baseUrl}}/features/{{featureId}}"
+      }
+    },
+    {
+      "name": "Delete Feature",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/features/{{featureId}}"
+      }
+    },
+    {
+      "name": "Check Feature",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"organizationName\": \"Postman Org\",\n  \"featureKey\": \"postman_dark_mode\"\n}"
+        },
+        "url": "{{baseUrl}}/check-feature"
+      }
+    }
+  ]
+}
